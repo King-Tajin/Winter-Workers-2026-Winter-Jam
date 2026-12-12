@@ -1,0 +1,38 @@
+package com.king_tajin.winter_workers;
+
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+@EventBusSubscriber(modid = WinterWorkers.MODID)
+public class WorkerEvents {
+    @SubscribeEvent
+    static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
+
+        if (player.isSpectator() || !stack.is(Items.COPPER_SHOVEL)) {
+            return;
+        }
+
+        if (!(event.getTarget() instanceof CopperGolem golem) || !golem.getMainHandItem().isEmpty()) {
+            return;
+        }
+
+        if (!event.getLevel().isClientSide()) {
+            golem.setItemSlot(EquipmentSlot.MAINHAND, stack.copyWithCount(1));
+            golem.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+            golem.setData(ModAttachments.WORKER, true);
+            stack.consume(1, player);
+        }
+
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+}

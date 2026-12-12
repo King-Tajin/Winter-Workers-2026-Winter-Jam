@@ -22,7 +22,7 @@ displayName="${mod_name}" #mandatory
 #authors=""
 
 description='''
-Give a copper golem a shovel and watch it get to work.
+Give a copper golem a shovel and watch it get to work shoveling snow for you.
 '''
 
 [[mixins]]
