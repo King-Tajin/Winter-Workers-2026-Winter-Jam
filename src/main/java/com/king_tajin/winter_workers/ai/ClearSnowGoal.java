@@ -1,6 +1,7 @@
 package com.king_tajin.winter_workers.ai;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
@@ -9,16 +10,23 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
 
 public class ClearSnowGoal extends Goal {
     private static final CopperGolemState WORK_STATE = CopperGolemState.GETTING_ITEM;
     private static final int SEARCH_RADIUS = 16;
+    private static final int BATCH_RADIUS = 8;
+    private static final int PATH_CHECKS = 6;
+    private static final int MIN_EXTRA_BLOCKS = 2;
+    private static final int MAX_EXTRA_BLOCKS = 4;
     private static final int SEARCH_HEIGHT = 4;
     private static final int SEARCH_ATTEMPTS = 64;
     private static final int START_CHANCE = 4;
-    private static final int MIN_COOLDOWN = 10;
-    private static final int MAX_COOLDOWN = 40;
+    private static final int MIN_COOLDOWN = 100;
+    private static final int MAX_COOLDOWN = 240;
     private static final int WORK_DURATION = 30;
     private static final int GIVE_UP_TICKS = 240;
     private static final int REPATH_INTERVAL = 20;
@@ -31,6 +39,7 @@ public class ClearSnowGoal extends Goal {
     private int cooldown;
     private int totalTicks;
     private int workTicks;
+    private int extraBlocksRemaining;
     private boolean working;
 
     public ClearSnowGoal(CopperGolem golem, double speed) {
@@ -68,6 +77,7 @@ public class ClearSnowGoal extends Goal {
         this.totalTicks = 0;
         this.workTicks = 0;
         this.working = false;
+        this.extraBlocksRemaining = MIN_EXTRA_BLOCKS + this.golem.getRandom().nextInt(MAX_EXTRA_BLOCKS - MIN_EXTRA_BLOCKS + 1);
         this.moveToTarget();
     }
 
@@ -79,6 +89,7 @@ public class ClearSnowGoal extends Goal {
         this.working = false;
         this.workTicks = 0;
         this.totalTicks = 0;
+        this.extraBlocksRemaining = 0;
         this.cooldown = MIN_COOLDOWN + this.golem.getRandom().nextInt(MAX_COOLDOWN - MIN_COOLDOWN + 1);
     }
 
@@ -120,11 +131,33 @@ public class ClearSnowGoal extends Goal {
         Level level = this.golem.level();
         BlockPos pos = this.target;
 
-        if (this.isValidTarget(level, pos)) {
-            level.destroyBlock(pos, false, this.golem);
+        if (level instanceof ServerLevel serverLevel && this.isValidTarget(level, pos)) {
+            SnowMover.push(serverLevel, pos, this.golem);
         }
 
         this.target = null;
+        this.advanceBatch();
+    }
+
+    private void advanceBatch() {
+        if (this.extraBlocksRemaining <= 0) {
+            return;
+        }
+
+        this.extraBlocksRemaining--;
+        BlockPos next = this.findNearestSnow();
+
+        if (next == null) {
+            this.extraBlocksRemaining = 0;
+            return;
+        }
+
+        this.target = next;
+        this.totalTicks = 0;
+        this.workTicks = 0;
+        this.working = false;
+        this.golem.setState(CopperGolemState.IDLE);
+        this.moveToTarget();
     }
 
     private void moveToTarget() {
@@ -133,6 +166,31 @@ public class ClearSnowGoal extends Goal {
 
     private boolean isInReach() {
         return this.golem.distanceToSqr(this.target.getX() + 0.5D, this.target.getY() + 0.5D, this.target.getZ() + 0.5D) <= REACH_SQR;
+    }
+
+    private BlockPos findNearestSnow() {
+        Level level = this.golem.level();
+        BlockPos origin = this.golem.blockPosition();
+        List<BlockPos> candidates = new ArrayList<>();
+
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-BATCH_RADIUS, -SEARCH_HEIGHT, -BATCH_RADIUS), origin.offset(BATCH_RADIUS, SEARCH_HEIGHT, BATCH_RADIUS))) {
+            if (this.isValidTarget(level, pos)) {
+                candidates.add(pos.immutable());
+            }
+        }
+
+        candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(origin)));
+
+        for (int i = 0; i < Math.min(candidates.size(), PATH_CHECKS); i++) {
+            BlockPos candidate = candidates.get(i);
+            var path = this.golem.getNavigation().createPath(candidate, 0);
+
+            if (path != null && path.canReach()) {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     private BlockPos findSnow() {
