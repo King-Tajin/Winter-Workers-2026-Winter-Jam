@@ -4,10 +4,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Predicate;
 
 public class SnowMover {
     private static final int MIN_PUSH_DISTANCE = 2;
@@ -15,6 +20,7 @@ public class SnowMover {
     private static final double LATERAL_SPREAD = 3.0D;
     private static final int FALLBACK_RADIUS = 5;
     private static final int MAX_LAYERS = 8;
+    private static final int MAX_RISE = 2;
     private static final int ARC_POINTS = 8;
     private static final double ARC_BASE_HEIGHT = 0.55D;
     private static final double ARC_HEIGHT_PER_BLOCK = 0.16D;
@@ -49,8 +55,12 @@ public class SnowMover {
 
         BlockPos targetPos = pos.offset((int) Math.round(offset.x), 0, (int) Math.round(offset.z));
         BlockPos landing = null;
+        double originDistance = horizontalDistanceSqr(pos, pusher);
+        Predicate<BlockPos> allowed = candidate -> !candidate.equals(pos)
+                && candidate.getY() - pos.getY() <= MAX_RISE
+                && horizontalDistanceSqr(candidate, pusher) >= originDistance;
 
-        Placement placement = tryPlaceSnowLayers(level, targetPos, layers);
+        Placement placement = tryPlaceSnowLayers(level, targetPos, layers, allowed);
         int remaining = placement.remaining;
 
         if (placement.pos != null) {
@@ -58,10 +68,10 @@ public class SnowMover {
         }
 
         if (remaining > 0) {
-            BlockPos validPos = findClosestValidPosition(level, targetPos, remaining);
+            BlockPos validPos = findClosestValidPosition(level, targetPos, remaining, allowed);
 
             if (validPos != null) {
-                placement = tryPlaceSnowLayers(level, validPos, remaining);
+                placement = tryPlaceSnowLayers(level, validPos, remaining, allowed);
                 remaining = placement.remaining;
 
                 if (placement.pos != null) {
@@ -71,16 +81,18 @@ public class SnowMover {
         }
 
         if (remaining > 0) {
-            placement = tryPlaceSnowLayers(level, pos, remaining);
-
-            if (placement.pos != null) {
-                landing = placement.pos;
-            }
+            Block.popResource(level, pos, new ItemStack(Items.SNOWBALL, remaining));
         }
 
         if (landing != null) {
             spawnArc(level, pos, landing);
         }
+    }
+
+    private static double horizontalDistanceSqr(BlockPos pos, Entity entity) {
+        double x = pos.getX() + 0.5D - entity.getX();
+        double z = pos.getZ() + 0.5D - entity.getZ();
+        return x * x + z * z;
     }
 
     private static void spawnArc(ServerLevel level, BlockPos from, BlockPos to) {
@@ -106,7 +118,7 @@ public class SnowMover {
         level.sendParticles(ParticleTypes.SNOWFLAKE, end.x, end.y + 0.1D, end.z, LANDING_PARTICLES, 0.2D, 0.1D, 0.2D, 0.01D);
     }
 
-    private static BlockPos findClosestValidPosition(ServerLevel level, BlockPos center, int layersNeeded) {
+    private static BlockPos findClosestValidPosition(ServerLevel level, BlockPos center, int layersNeeded, Predicate<BlockPos> allowed) {
         BlockPos closestPos = null;
         double closestDistance = Double.MAX_VALUE;
 
@@ -116,7 +128,7 @@ public class SnowMover {
                     BlockPos checkPos = center.offset(x, y, z);
                     double distance = center.distSqr(checkPos);
 
-                    if (distance >= closestDistance) {
+                    if (distance >= closestDistance || !allowed.test(checkPos)) {
                         continue;
                     }
 
@@ -142,19 +154,23 @@ public class SnowMover {
         return closestPos;
     }
 
-    private static Placement tryPlaceSnowLayers(ServerLevel level, BlockPos pos, int layersToAdd) {
+    private static Placement tryPlaceSnowLayers(ServerLevel level, BlockPos pos, int layersToAdd, Predicate<BlockPos> allowed) {
         for (int yOffset = 0; yOffset >= -1; yOffset--) {
-            Placement placement = tryPlaceSnowLayersAtExactPos(level, pos.offset(0, yOffset, 0), layersToAdd);
+            Placement placement = tryPlaceSnowLayersAtExactPos(level, pos.offset(0, yOffset, 0), layersToAdd, allowed);
 
             if (placement.remaining < layersToAdd) {
                 return placement;
             }
         }
 
-        return tryPlaceSnowLayersAtExactPos(level, pos.above(), layersToAdd);
+        return tryPlaceSnowLayersAtExactPos(level, pos.above(), layersToAdd, allowed);
     }
 
-    private static Placement tryPlaceSnowLayersAtExactPos(ServerLevel level, BlockPos pos, int layersToAdd) {
+    private static Placement tryPlaceSnowLayersAtExactPos(ServerLevel level, BlockPos pos, int layersToAdd, Predicate<BlockPos> allowed) {
+        if (!allowed.test(pos)) {
+            return new Placement(layersToAdd, null);
+        }
+
         BlockState currentState = level.getBlockState(pos);
         BlockState belowState = level.getBlockState(pos.below());
 
