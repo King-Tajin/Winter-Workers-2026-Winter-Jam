@@ -20,15 +20,16 @@ public class ClearSnowGoal extends Goal {
     private static final int SEARCH_RADIUS = 16;
     private static final int BATCH_RADIUS = 8;
     private static final int PATH_CHECKS = 6;
-    private static final int MIN_EXTRA_BLOCKS = 2;
-    private static final int MAX_EXTRA_BLOCKS = 4;
+    private static final int MIN_EXTRA_BLOCKS = 1;
+    private static final int MAX_EXTRA_BLOCKS = 3;
     private static final int SEARCH_HEIGHT = 4;
-    private static final int SEARCH_ATTEMPTS = 64;
     private static final int START_CHANCE = 4;
-    private static final int MIN_COOLDOWN = 100;
-    private static final int MAX_COOLDOWN = 240;
+    private static final int MIN_COOLDOWN = 12;
+    private static final int MIN_SEARCH_RETRY = 15;
+    private static final int MAX_SEARCH_RETRY = 40;
+    private static final int MAX_COOLDOWN = 60;
     private static final int WORK_DURATION = 30;
-    private static final int GIVE_UP_TICKS = 240;
+    private static final int GIVE_UP_TICKS = 120;
     private static final int REPATH_INTERVAL = 20;
     private static final double REACH_SQR = 4.0D;
 
@@ -37,6 +38,7 @@ public class ClearSnowGoal extends Goal {
 
     private BlockPos target;
     private int cooldown;
+    private int searchCooldown;
     private int totalTicks;
     private int workTicks;
     private int extraBlocksRemaining;
@@ -55,12 +57,23 @@ public class ClearSnowGoal extends Goal {
             return false;
         }
 
+        if (this.searchCooldown > 0) {
+            this.searchCooldown--;
+            return false;
+        }
+
         if (this.golem.getRandom().nextInt(START_CHANCE) != 0) {
             return false;
         }
 
-        this.target = this.findSnow();
-        return this.target != null;
+        this.target = this.findNearestSnow(SEARCH_RADIUS);
+
+        if (this.target == null) {
+            this.searchCooldown = MIN_SEARCH_RETRY + this.golem.getRandom().nextInt(MAX_SEARCH_RETRY - MIN_SEARCH_RETRY + 1);
+            return false;
+        }
+
+        return true;
     }
 
     @Override
@@ -145,7 +158,7 @@ public class ClearSnowGoal extends Goal {
         }
 
         this.extraBlocksRemaining--;
-        BlockPos next = this.findNearestSnow();
+        BlockPos next = this.findNearestSnow(BATCH_RADIUS);
 
         if (next == null) {
             this.extraBlocksRemaining = 0;
@@ -168,12 +181,12 @@ public class ClearSnowGoal extends Goal {
         return this.golem.distanceToSqr(this.target.getX() + 0.5D, this.target.getY() + 0.5D, this.target.getZ() + 0.5D) <= REACH_SQR;
     }
 
-    private BlockPos findNearestSnow() {
+    private BlockPos findNearestSnow(int radius) {
         Level level = this.golem.level();
         BlockPos origin = this.golem.blockPosition();
         List<BlockPos> candidates = new ArrayList<>();
 
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-BATCH_RADIUS, -SEARCH_HEIGHT, -BATCH_RADIUS), origin.offset(BATCH_RADIUS, SEARCH_HEIGHT, BATCH_RADIUS))) {
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, -SEARCH_HEIGHT, -radius), origin.offset(radius, SEARCH_HEIGHT, radius))) {
             if (this.isValidTarget(level, pos)) {
                 candidates.add(pos.immutable());
             }
@@ -183,33 +196,7 @@ public class ClearSnowGoal extends Goal {
 
         for (int i = 0; i < Math.min(candidates.size(), PATH_CHECKS); i++) {
             BlockPos candidate = candidates.get(i);
-            var path = this.golem.getNavigation().createPath(candidate, 0);
-
-            if (path != null && path.canReach()) {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
-
-    private BlockPos findSnow() {
-        Level level = this.golem.level();
-        BlockPos origin = this.golem.blockPosition();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-
-        for (int i = 0; i < SEARCH_ATTEMPTS; i++) {
-            int x = origin.getX() + this.golem.getRandom().nextInt(SEARCH_RADIUS * 2 + 1) - SEARCH_RADIUS;
-            int y = origin.getY() + this.golem.getRandom().nextInt(SEARCH_HEIGHT * 2 + 1) - SEARCH_HEIGHT;
-            int z = origin.getZ() + this.golem.getRandom().nextInt(SEARCH_RADIUS * 2 + 1) - SEARCH_RADIUS;
-            cursor.set(x, y, z);
-
-            if (!this.isValidTarget(level, cursor)) {
-                continue;
-            }
-
-            BlockPos candidate = cursor.immutable();
-            var path = this.golem.getNavigation().createPath(candidate, 0);
+            var path = this.golem.getNavigation().createPath(candidate, 1);
 
             if (path != null && path.canReach()) {
                 return candidate;

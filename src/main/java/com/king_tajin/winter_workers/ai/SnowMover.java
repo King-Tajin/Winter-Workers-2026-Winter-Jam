@@ -15,9 +15,9 @@ public class SnowMover {
     private static final double LATERAL_SPREAD = 3.0D;
     private static final int FALLBACK_RADIUS = 5;
     private static final int MAX_LAYERS = 8;
-    private static final int ARC_POINTS = 7;
-    private static final double ARC_BASE_HEIGHT = 0.4D;
-    private static final double ARC_HEIGHT_PER_BLOCK = 0.12D;
+    private static final int ARC_POINTS = 8;
+    private static final double ARC_BASE_HEIGHT = 0.55D;
+    private static final double ARC_HEIGHT_PER_BLOCK = 0.16D;
     private static final int LANDING_PARTICLES = 3;
 
     private record Placement(int remaining, BlockPos pos) {
