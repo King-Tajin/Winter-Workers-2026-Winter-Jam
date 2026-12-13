@@ -17,10 +17,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 @Mixin(CopperGolem.class)
 public abstract class CopperGolemMixin extends AbstractGolem {
     @Unique
-    private Goal winter_workers$wanderGoal;
+    private List<Goal> winter_workers$workerGoals;
 
     private CopperGolemMixin(EntityType<? extends AbstractGolem> type, Level level) {
         super(type, level);
@@ -33,21 +35,23 @@ public abstract class CopperGolemMixin extends AbstractGolem {
         }
 
         if (!this.getData(ModAttachments.WORKER)) {
-            if (this.winter_workers$wanderGoal != null) {
-                this.goalSelector.removeGoal(this.winter_workers$wanderGoal);
+            if (this.winter_workers$workerGoals != null) {
+                for (Goal goal : this.winter_workers$workerGoals) {
+                    this.goalSelector.removeGoal(goal);
+                }
                 this.getNavigation().stop();
-                this.winter_workers$wanderGoal = null;
+                this.winter_workers$workerGoals = null;
             }
 
             return;
         }
 
-        if (this.winter_workers$wanderGoal == null) {
+        if (this.winter_workers$workerGoals == null) {
             CopperGolem golem = (CopperGolem) (Object) this;
             golem.getBrain().stopAll(level, golem);
             golem.setState(CopperGolemState.IDLE);
             this.getNavigation().stop();
-            this.winter_workers$wanderGoal = WorkerAi.registerGoals(golem, this.goalSelector);
+            this.winter_workers$workerGoals = WorkerAi.registerGoals(golem, this.goalSelector);
         }
 
         ci.cancel();
