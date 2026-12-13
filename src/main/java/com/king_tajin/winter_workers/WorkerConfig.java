@@ -20,6 +20,7 @@ public class WorkerConfig {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> NATURAL_GROUND_BLOCKS = BUILDER
             .comment("Blocks that snow layers can rest on without being cleared by workers.",
                     "Entries starting with # are block tags, for example #minecraft:dirt.")
+            .translation("winter_workers.configuration.natural_ground_blocks")
             .defineListAllowEmpty(
                     "natural_ground_blocks",
                     List.of(

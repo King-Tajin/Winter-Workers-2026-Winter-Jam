@@ -3,5 +3,5 @@
   "winter_workers.configuration.section.winter_workers.local.toml": "Winter Workers Configs",
   "winter_workers.configuration.section.winter_workers.local.toml.title": "Winter Workers Configs",
   "winter_workers.configuration.natural_ground_blocks": "Natural Ground Blocks",
-  "winter_workers.configuration.natural_ground_blocks.tooltip": "Blocks that snow layers can rest on without being cleared by workers."
+  "winter_workers.configuration.natural_ground_blocks.tooltip": "Blocks that snow layers can rest on without being cleared by workers. Entries starting with # are block tags, for example #minecraft:dirt."
 }
