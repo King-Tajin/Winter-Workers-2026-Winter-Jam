@@ -30,6 +30,7 @@ public class WorkerConfig {
                             "#minecraft:base_stone_overworld",
                             "#minecraft:leaves",
                             "#minecraft:ice",
+                            "minecraft:grass_block",
                             "minecraft:farmland",
                             "minecraft:dirt_path",
                             "minecraft:gravel",
