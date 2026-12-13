@@ -1,13 +1,7 @@
 {
-  "itemGroup.winter_workers": "Example Mod Tab",
-  "block.winter_workers.example_block": "Example Block",
-  "item.winter_workers.example_item": "Example Item",
-
   "winter_workers.configuration.title": "Winter Workers Configs",
-  "winter_workers.configuration.section.winter_workers.common.toml": "Winter Workers Configs",
-  "winter_workers.configuration.section.winter_workers.common.toml.title": "Winter Workers Configs",
-  "winter_workers.configuration.items": "Item List",
-  "winter_workers.configuration.logDirtBlock": "Log Dirt Block",
-  "winter_workers.configuration.magicNumberIntroduction": "Magic Number Text",
-  "winter_workers.configuration.magicNumber": "Magic Number"
+  "winter_workers.configuration.section.winter_workers.local.toml": "Winter Workers Configs",
+  "winter_workers.configuration.section.winter_workers.local.toml.title": "Winter Workers Configs",
+  "winter_workers.configuration.natural_ground_blocks": "Natural Ground Blocks",
+  "winter_workers.configuration.natural_ground_blocks.tooltip": "Blocks that snow layers can rest on without being cleared by workers."
 }

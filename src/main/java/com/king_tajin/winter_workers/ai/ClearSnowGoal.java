@@ -1,8 +1,8 @@
 package com.king_tajin.winter_workers.ai;
 
+import com.king_tajin.winter_workers.WorkerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.CopperGolemState;
@@ -227,20 +227,6 @@ public class ClearSnowGoal extends Goal {
         }
 
         BlockState below = level.getBlockState(pos.below());
-        return !below.isAir() && !this.isNaturalGround(below);
-    }
-
-    private boolean isNaturalGround(BlockState state) {
-        return state.is(BlockTags.DIRT)
-                || state.is(Blocks.GRASS_BLOCK)
-                || state.is(Blocks.DIRT)
-                || state.is(Blocks.COARSE_DIRT)
-                || state.is(Blocks.PODZOL)
-                || state.is(Blocks.MYCELIUM)
-                || state.is(Blocks.ROOTED_DIRT)
-                || state.is(Blocks.DIRT_PATH)
-                || state.is(Blocks.FARMLAND)
-                || state.is(Blocks.MUD)
-                || state.is(Blocks.MOSS_BLOCK);
+        return !below.isAir() && !WorkerConfig.isNaturalGround(below);
     }
 }
