@@ -1,16 +1,22 @@
 package com.king_tajin.winter_workers.mixin;
 
 import com.king_tajin.winter_workers.ModAttachments;
+import com.king_tajin.winter_workers.ModBlockStates;
 import com.king_tajin.winter_workers.ai.WorkerAi;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.CopperGolemState;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -55,5 +61,23 @@ public abstract class CopperGolemMixin extends AbstractGolem {
         }
 
         ci.cancel();
+    }
+
+    @Inject(method = "turnToStatue", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/CopperGolemStatueBlockEntity;createStatue(Lnet/minecraft/world/entity/animal/golem/CopperGolem;)V", shift = At.Shift.AFTER))
+    private void winter_workers$storeWorkerTool(ServerLevel level, CallbackInfo ci) {
+        ItemStack tool = this.getMainHandItem();
+
+        if (!this.getData(ModAttachments.WORKER) || !tool.is(Items.COPPER_SHOVEL)) {
+            return;
+        }
+
+        BlockPos pos = this.blockPosition();
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+
+        if (blockEntity instanceof CopperGolemStatueBlockEntity statue) {
+            statue.setData(ModAttachments.STATUE_TOOL, tool.copy());
+            this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            level.setBlockAndUpdate(pos, statue.getBlockState().setValue(ModBlockStates.WINTER_WORKER, true));
+        }
     }
 }

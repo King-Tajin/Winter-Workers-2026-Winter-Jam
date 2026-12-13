@@ -1,6 +1,7 @@
 package com.king_tajin.winter_workers;
 
 import com.king_tajin.winter_workers.client.EarMuffsLayer;
+import com.king_tajin.winter_workers.client.StatueEarMuffsModel;
 import com.king_tajin.winter_workers.client.WinterWorkerModel;
 import com.king_tajin.winter_workers.client.WorkerRenderData;
 
@@ -29,6 +30,7 @@ public class WinterWorkersClient {
     @SubscribeEvent
     static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(WinterWorkerModel.LAYER, WinterWorkerModel::createBodyLayer);
+        event.registerLayerDefinition(StatueEarMuffsModel.LAYER, StatueEarMuffsModel::createLayer);
     }
 
     @SubscribeEvent
