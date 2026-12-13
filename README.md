@@ -15,4 +15,4 @@
 ---
 
 **Credits**
-- 
+- [Lozi](https://ko-fi.com/krazsparent) - Ear muffs texture.
