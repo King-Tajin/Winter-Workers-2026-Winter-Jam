@@ -1,5 +1,6 @@
 package com.king_tajin.winter_workers;
 
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
@@ -17,11 +18,21 @@ public class WorkerEvents {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
 
-        if (player.isSpectator() || !stack.is(Items.COPPER_SHOVEL)) {
+        if (player.isSpectator() || !(event.getTarget() instanceof CopperGolem golem)) {
             return;
         }
 
-        if (!(event.getTarget() instanceof CopperGolem golem) || !golem.getMainHandItem().isEmpty()) {
+        boolean offHandRemoval = event.getHand() == InteractionHand.OFF_HAND
+                && stack.isEmpty()
+                && !player.getMainHandItem().isEmpty();
+
+        if (offHandRemoval && golem.getData(ModAttachments.WORKER)) {
+            event.setCancellationResult(InteractionResult.PASS);
+            event.setCanceled(true);
+            return;
+        }
+
+        if (!stack.is(Items.COPPER_SHOVEL) || !golem.getMainHandItem().isEmpty()) {
             return;
         }
 
