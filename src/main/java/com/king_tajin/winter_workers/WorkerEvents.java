@@ -1,5 +1,9 @@
 package com.king_tajin.winter_workers;
 
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,6 +17,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber(modid = WinterWorkers.MODID)
 public class WorkerEvents {
+    private static final Identifier FIRST_WINTER_WORKER = Identifier.fromNamespaceAndPath(WinterWorkers.MODID, "first_winter_worker");
+    private static final String FIRST_WINTER_WORKER_CRITERION = "made_worker";
+
     @SubscribeEvent
     static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         Player player = event.getEntity();
@@ -41,9 +48,24 @@ public class WorkerEvents {
             golem.setGuaranteedDrop(EquipmentSlot.MAINHAND);
             golem.setData(ModAttachments.WORKER, true);
             stack.consume(1, player);
+            awardFirstWinterWorker(player);
         }
 
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
+    }
+
+    @SuppressWarnings("resource")
+    private static void awardFirstWinterWorker(Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+
+        MinecraftServer server = serverPlayer.level().getServer();
+        AdvancementHolder advancement = server.getAdvancements().get(FIRST_WINTER_WORKER);
+
+        if (advancement != null) {
+            serverPlayer.getAdvancements().award(advancement, FIRST_WINTER_WORKER_CRITERION);
+        }
     }
 }
