@@ -2,26 +2,33 @@ package com.king_tajin.winter_workers.mixin;
 
 import com.king_tajin.winter_workers.ModAttachments;
 import com.king_tajin.winter_workers.ModBlockStates;
+import com.king_tajin.winter_workers.WorkerAdvancements;
 import com.king_tajin.winter_workers.ai.WorkerAi;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.CopperGolemState;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -30,9 +37,21 @@ public abstract class CopperGolemMixin extends AbstractGolem {
     @Unique
     private List<Goal> winter_workers$workerGoals;
 
+    @Unique
+    private boolean winter_workers$wasWaxed;
+
+    @Unique
+    private WeatheringCopper.WeatherState winter_workers$weatherBefore;
+
     private CopperGolemMixin(EntityType<? extends AbstractGolem> type, Level level) {
         super(type, level);
     }
+
+    @Shadow
+    public abstract boolean isWaxed();
+
+    @Shadow
+    public abstract WeatheringCopper.WeatherState getWeatherState();
 
     @Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
     private void winter_workers$runWorkerAi(ServerLevel level, CallbackInfo ci) {
@@ -61,6 +80,25 @@ public abstract class CopperGolemMixin extends AbstractGolem {
         }
 
         ci.cancel();
+    }
+
+    @Inject(method = "mobInteract", at = @At("HEAD"))
+    private void winter_workers$captureInteraction(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        this.winter_workers$wasWaxed = this.isWaxed();
+        this.winter_workers$weatherBefore = this.getWeatherState();
+    }
+
+    @Inject(method = "mobInteract", at = @At("RETURN"))
+    private void winter_workers$awardInteraction(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (!this.getData(ModAttachments.WORKER)) {
+            return;
+        }
+
+        if (!this.winter_workers$wasWaxed && this.isWaxed()) {
+            WorkerAdvancements.awardOvertime(player);
+        } else if (this.getWeatherState() != this.winter_workers$weatherBefore) {
+            WorkerAdvancements.awardFreshCoat(player);
+        }
     }
 
     @Inject(method = "turnToStatue", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/CopperGolemStatueBlockEntity;createStatue(Lnet/minecraft/world/entity/animal/golem/CopperGolem;)V", shift = At.Shift.AFTER))

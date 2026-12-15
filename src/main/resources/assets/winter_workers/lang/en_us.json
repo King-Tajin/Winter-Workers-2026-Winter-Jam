@@ -5,5 +5,11 @@
   "winter_workers.configuration.natural_ground_blocks": "Natural Ground Blocks",
   "winter_workers.configuration.natural_ground_blocks.tooltip": "Blocks that snow layers can rest on without being cleared by workers. Entries starting with # are block tags, for example #minecraft:dirt.",
   "advancements.winter_workers.first_winter_worker.title": "First Winter Worker",
-  "advancements.winter_workers.first_winter_worker.description": "Hand a copper golem a shovel and put it to work"
+  "advancements.winter_workers.first_winter_worker.description": "Hand a copper golem a shovel and put it to work",
+  "advancements.winter_workers.overtime.title": "Overtime",
+  "advancements.winter_workers.overtime.description": "Wax a winter worker to keep it working forever",
+  "advancements.winter_workers.fresh_coat.title": "Fresh Coat",
+  "advancements.winter_workers.fresh_coat.description": "Scrape the oxidation off a winter worker with an axe",
+  "advancements.winter_workers.back_to_work.title": "Back to Work",
+  "advancements.winter_workers.back_to_work.description": "Revive a petrified winter worker with an axe"
 }

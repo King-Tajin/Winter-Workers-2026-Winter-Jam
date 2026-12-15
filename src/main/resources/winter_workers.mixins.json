@@ -6,7 +6,8 @@
     "BlockEntityMixin",
     "CopperGolemMixin",
     "CopperGolemStatueBlockEntityMixin",
-    "CopperGolemStatueBlockMixin"
+    "CopperGolemStatueBlockMixin",
+    "WeatheringCopperGolemStatueBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1
