@@ -7,6 +7,7 @@ import com.king_tajin.winter_workers.ai.WorkerAi;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -27,6 +28,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -34,6 +36,12 @@ import java.util.List;
 
 @Mixin(CopperGolem.class)
 public abstract class CopperGolemMixin extends AbstractGolem {
+    @Unique
+    private static final int WORKER_IDLE_ANIMATION_MIN_DELAY = 16;
+
+    @Unique
+    private static final int WORKER_IDLE_ANIMATION_MAX_DELAY = 64;
+
     @Unique
     private List<Goal> winter_workers$workerGoals;
 
@@ -80,6 +88,15 @@ public abstract class CopperGolemMixin extends AbstractGolem {
         }
 
         ci.cancel();
+    }
+
+    @Redirect(method = "setupAnimationStates", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(II)I"))
+    private int winter_workers$shortenIdleAnimationDelay(RandomSource random, int origin, int bound) {
+        if (this.getData(ModAttachments.WORKER)) {
+            return random.nextInt(WORKER_IDLE_ANIMATION_MIN_DELAY, WORKER_IDLE_ANIMATION_MAX_DELAY);
+        }
+
+        return random.nextInt(origin, bound);
     }
 
     @Inject(method = "mobInteract", at = @At("HEAD"))
