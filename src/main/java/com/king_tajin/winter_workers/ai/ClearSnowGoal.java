@@ -2,10 +2,14 @@ package com.king_tajin.winter_workers.ai;
 
 import com.king_tajin.winter_workers.WorkerConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.CopperGolemState;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 
 public class ClearSnowGoal extends Goal {
     private static final CopperGolemState WORK_STATE = CopperGolemState.GETTING_ITEM;
@@ -28,7 +33,9 @@ public class ClearSnowGoal extends Goal {
     private static final int MIN_SEARCH_RETRY = 15;
     private static final int MAX_SEARCH_RETRY = 40;
     private static final int MAX_COOLDOWN = 60;
-    private static final int WORK_DURATION = 30;
+    private static final int WORK_DURATION = 36;
+    private static final int MIN_WORK_DURATION = 16;
+    private static final int WORK_REDUCTION_PER_LEVEL = 4;
     private static final int GIVE_UP_TICKS = 120;
     private static final int REPATH_INTERVAL = 20;
     private static final double REACH_SQR = 4.0D;
@@ -41,6 +48,7 @@ public class ClearSnowGoal extends Goal {
     private int searchCooldown;
     private int totalTicks;
     private int workTicks;
+    private int workDuration = WORK_DURATION;
     private int extraBlocksRemaining;
     private boolean working;
 
@@ -122,6 +130,7 @@ public class ClearSnowGoal extends Goal {
 
         if (!this.working && this.isInReach()) {
             this.working = true;
+            this.workDuration = this.computeWorkDuration();
             this.golem.getNavigation().stop();
             this.golem.setState(WORK_STATE);
         }
@@ -135,9 +144,22 @@ public class ClearSnowGoal extends Goal {
 
         this.workTicks++;
 
-        if (this.workTicks >= WORK_DURATION) {
+        if (this.workTicks >= this.workDuration) {
             this.clearSnow();
         }
+    }
+
+    @SuppressWarnings("resource")
+    private int computeWorkDuration() {
+        ItemStack tool = this.golem.getMainHandItem();
+        Optional<? extends Holder<Enchantment>> efficiency = this.golem.level().registryAccess().get(Enchantments.EFFICIENCY);
+
+        if (tool.isEmpty() || efficiency.isEmpty()) {
+            return WORK_DURATION;
+        }
+
+        int level = tool.getEnchantmentLevel(efficiency.get());
+        return Math.max(MIN_WORK_DURATION, WORK_DURATION - level * WORK_REDUCTION_PER_LEVEL);
     }
 
     private void clearSnow() {
