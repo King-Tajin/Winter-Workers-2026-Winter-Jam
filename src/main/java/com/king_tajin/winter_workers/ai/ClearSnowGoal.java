@@ -3,6 +3,7 @@ package com.king_tajin.winter_workers.ai;
 import com.king_tajin.winter_workers.WorkerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
@@ -27,15 +28,17 @@ public class ClearSnowGoal extends Goal {
     private static final int PATH_CHECKS = 6;
     private static final int MIN_EXTRA_BLOCKS = 1;
     private static final int MAX_EXTRA_BLOCKS = 3;
+    private static final int MIN_EXTRA_BLOCKS_PER_FORTUNE_LEVEL = 2;
+    private static final int MAX_EXTRA_BLOCKS_PER_FORTUNE_LEVEL = 3;
     private static final int SEARCH_HEIGHT = 4;
     private static final int START_CHANCE = 4;
     private static final int MIN_COOLDOWN = 12;
     private static final int MIN_SEARCH_RETRY = 15;
     private static final int MAX_SEARCH_RETRY = 40;
     private static final int MAX_COOLDOWN = 60;
-    private static final int WORK_DURATION = 36;
-    private static final int MIN_WORK_DURATION = 16;
-    private static final int WORK_REDUCTION_PER_LEVEL = 4;
+    private static final int WORK_DURATION = 40;
+    private static final int MIN_WORK_DURATION = 15;
+    private static final int WORK_REDUCTION_PER_LEVEL = 5;
     private static final int GIVE_UP_TICKS = 120;
     private static final int REPATH_INTERVAL = 20;
     private static final double REACH_SQR = 4.0D;
@@ -98,7 +101,10 @@ public class ClearSnowGoal extends Goal {
         this.totalTicks = 0;
         this.workTicks = 0;
         this.working = false;
-        this.extraBlocksRemaining = MIN_EXTRA_BLOCKS + this.golem.getRandom().nextInt(MAX_EXTRA_BLOCKS - MIN_EXTRA_BLOCKS + 1);
+        int fortune = this.getEnchantmentLevel(Enchantments.FORTUNE);
+        int minExtra = MIN_EXTRA_BLOCKS + fortune * MIN_EXTRA_BLOCKS_PER_FORTUNE_LEVEL;
+        int maxExtra = MAX_EXTRA_BLOCKS + fortune * MAX_EXTRA_BLOCKS_PER_FORTUNE_LEVEL;
+        this.extraBlocksRemaining = minExtra + this.golem.getRandom().nextInt(maxExtra - minExtra + 1);
         this.moveToTarget();
     }
 
@@ -149,17 +155,21 @@ public class ClearSnowGoal extends Goal {
         }
     }
 
-    @SuppressWarnings("resource")
     private int computeWorkDuration() {
-        ItemStack tool = this.golem.getMainHandItem();
-        Optional<? extends Holder<Enchantment>> efficiency = this.golem.level().registryAccess().get(Enchantments.EFFICIENCY);
+        int level = this.getEnchantmentLevel(Enchantments.EFFICIENCY);
+        return Math.max(MIN_WORK_DURATION, WORK_DURATION - level * WORK_REDUCTION_PER_LEVEL);
+    }
 
-        if (tool.isEmpty() || efficiency.isEmpty()) {
-            return WORK_DURATION;
+    @SuppressWarnings("resource")
+    private int getEnchantmentLevel(ResourceKey<Enchantment> key) {
+        ItemStack tool = this.golem.getMainHandItem();
+        Optional<? extends Holder<Enchantment>> enchantment = this.golem.level().registryAccess().get(key);
+
+        if (tool.isEmpty() || enchantment.isEmpty()) {
+            return 0;
         }
 
-        int level = tool.getEnchantmentLevel(efficiency.get());
-        return Math.max(MIN_WORK_DURATION, WORK_DURATION - level * WORK_REDUCTION_PER_LEVEL);
+        return tool.getEnchantmentLevel(enchantment.get());
     }
 
     private void clearSnow() {
