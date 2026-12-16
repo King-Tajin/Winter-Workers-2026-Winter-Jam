@@ -31,6 +31,7 @@ public class WorkerConfig {
                             "#minecraft:leaves",
                             "#minecraft:ice",
                             "minecraft:grass_block",
+                            "minecraft:snow_block",
                             "minecraft:farmland",
                             "minecraft:dirt_path",
                             "minecraft:gravel",
