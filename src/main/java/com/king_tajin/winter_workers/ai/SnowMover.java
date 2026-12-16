@@ -25,8 +25,9 @@ public class SnowMover {
     private static final int ARC_POINTS = 8;
     private static final double ARC_BASE_HEIGHT = 0.55D;
     private static final double ARC_HEIGHT_PER_BLOCK = 0.16D;
-    private static final int LANDING_PARTICLES = 3;
-    private static final int SNOWBALL_THRESHOLD_LAYERS = 18;
+    private static final int LANDING_PARTICLES = 5;
+    private static final int SNOWBALL_THRESHOLD_LAYERS = 11;
+    private static final int SNOWBALL_PUFF_PARTICLES = 6;
 
     public static void push(ServerLevel level, BlockPos pos, Entity pusher) {
         BlockState state = level.getBlockState(pos);
@@ -97,7 +98,14 @@ public class SnowMover {
         return column;
     }
 
+    private static void spawnSnowballPuff(ServerLevel level, BlockPos pos, int layers) {
+        double height = Math.max(0.5D, layers / (double) SnowLayerBlock.MAX_HEIGHT);
+
+        level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5D, pos.getY() + height * 0.5D, pos.getZ() + 0.5D, SNOWBALL_PUFF_PARTICLES, 0.25D, height * 0.4D, 0.25D, 0.02D);
+    }
+
     private static void dropSnowballs(ServerLevel level, BlockPos pos, int count) {
+        spawnSnowballPuff(level, pos, count);
         ItemStack snowballs = new ItemStack(Items.SNOWBALL, count);
 
         while (!snowballs.isEmpty()) {
