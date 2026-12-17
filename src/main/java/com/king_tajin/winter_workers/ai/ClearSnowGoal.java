@@ -177,7 +177,7 @@ public class ClearSnowGoal extends Goal {
         BlockPos pos = this.target;
 
         if (level instanceof ServerLevel serverLevel && this.isValidTarget(level, pos)) {
-            SnowMover.push(serverLevel, pos, this.golem);
+            SnowMover.push(serverLevel, pos, this.golem, this.getEnchantmentLevel(Enchantments.VANISHING_CURSE) > 0);
         }
 
         this.target = null;

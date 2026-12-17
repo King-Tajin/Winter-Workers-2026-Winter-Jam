@@ -29,7 +29,7 @@ public class SnowMover {
     private static final int SNOWBALL_THRESHOLD_LAYERS = 11;
     private static final int SNOWBALL_PUFF_PARTICLES = 6;
 
-    public static void push(ServerLevel level, BlockPos pos, Entity pusher) {
+    public static void push(ServerLevel level, BlockPos pos, Entity pusher, boolean noSnowBalls) {
         BlockState state = level.getBlockState(pos);
 
         if (!state.is(Blocks.SNOW)) {
@@ -57,7 +57,7 @@ public class SnowMover {
         }
 
         if (layers >= SNOWBALL_THRESHOLD_LAYERS) {
-            dropSnowballs(level, pos, layers);
+            dropSnowballs(level, pos, layers, noSnowBalls);
             return;
         }
 
@@ -74,7 +74,7 @@ public class SnowMover {
         BlockPos landing = findClosestValidPosition(level, targetPos, layers, allowed);
 
         if (landing == null) {
-            dropSnowballs(level, pos, layers);
+            dropSnowballs(level, pos, layers, noSnowBalls);
             return;
         }
 
@@ -104,8 +104,13 @@ public class SnowMover {
         level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5D, pos.getY() + height * 0.5D, pos.getZ() + 0.5D, SNOWBALL_PUFF_PARTICLES, 0.25D, height * 0.4D, 0.25D, 0.02D);
     }
 
-    private static void dropSnowballs(ServerLevel level, BlockPos pos, int count) {
+    private static void dropSnowballs(ServerLevel level, BlockPos pos, int count, boolean noSnowBalls) {
         spawnSnowballPuff(level, pos, count);
+
+        if (noSnowBalls) {
+            return;
+        }
+
         ItemStack snowballs = new ItemStack(Items.SNOWBALL, count);
 
         while (!snowballs.isEmpty()) {
