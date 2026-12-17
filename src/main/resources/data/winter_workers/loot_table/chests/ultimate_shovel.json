@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_shovel",
+          "modifier": [
+            {
+              "type": "minecraft:set_enchantments",
+              "enchantments": {
+                "minecraft:efficiency": 5,
+                "minecraft:fortune": 3
+              }
+            },
+            {
+              "type": "minecraft:set_enchantments",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.5
+              },
+              "enchantments": {
+                "minecraft:vanishing_curse": 1
+              }
+            },
+            {
+              "type": "minecraft:set_damage",
+              "damage": {
+                "type": "minecraft:uniform",
+                "min": 0.6,
+                "max": 0.9
+              }
+            },
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.winter_workers.ultimate_shovel"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "translate": "item.winter_workers.ultimate_shovel.lore",
+                  "color": "gray",
+                  "italic": false
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

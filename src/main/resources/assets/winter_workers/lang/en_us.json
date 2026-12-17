@@ -11,5 +11,7 @@
   "advancements.winter_workers.fresh_coat.title": "Fresh Coat",
   "advancements.winter_workers.fresh_coat.description": "Scrape the oxidation off a winter worker with an axe",
   "advancements.winter_workers.back_to_work.title": "Back to Work",
-  "advancements.winter_workers.back_to_work.description": "Revive a petrified winter worker with an axe"
+  "advancements.winter_workers.back_to_work.description": "Revive a petrified winter worker with an axe",
+  "item.winter_workers.ultimate_shovel": "Ultimate Shoveler's Tool",
+  "item.winter_workers.ultimate_shovel.lore": "Give this to a copper golem and watch it get to work."
 }

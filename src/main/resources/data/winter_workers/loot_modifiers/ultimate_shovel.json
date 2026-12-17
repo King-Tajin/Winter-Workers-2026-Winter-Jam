@@ -1,0 +1,156 @@
+{
+  "type": "neoforge:add_table",
+  "condition": {
+    "type": "minecraft:any_of",
+    "terms": [
+      {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:any_of",
+            "terms": [
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/village/village_snowy_house"
+              },
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/village/village_armorer"
+              },
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/village/village_cartographer"
+              },
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/village/village_shepherd"
+              },
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/village/village_tannery"
+              },
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/village/village_weaponsmith"
+              }
+            ]
+          },
+          {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "structures": "minecraft:village_snowy"
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.2
+          }
+        ]
+      },
+      {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:any_of",
+            "terms": [
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/abandoned_camp_common_chest"
+              },
+              {
+                "type": "neoforge:loot_table_id",
+                "loot_table_id": "minecraft:chests/abandoned_camp_secret_chest"
+              }
+            ]
+          },
+          {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "structures": "minecraft:abandoned_camp_snowy_taiga"
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.15
+          }
+        ]
+      },
+      {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "neoforge:loot_table_id",
+            "loot_table_id": "minecraft:chests/pillager_outpost"
+          },
+          {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": [
+                "minecraft:snowy_plains",
+                "minecraft:ice_spikes",
+                "minecraft:snowy_taiga",
+                "minecraft:snowy_beach",
+                "minecraft:grove",
+                "minecraft:snowy_slopes",
+                "minecraft:frozen_peaks",
+                "minecraft:jagged_peaks",
+                "minecraft:frozen_river",
+                "minecraft:frozen_ocean",
+                "minecraft:deep_frozen_ocean"
+              ]
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.1
+          }
+        ]
+      },
+      {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "neoforge:loot_table_id",
+            "loot_table_id": "minecraft:chests/igloo_chest"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.25
+          }
+        ]
+      },
+      {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "neoforge:loot_table_id",
+            "loot_table_id": "minecraft:chests/simple_dungeon"
+          },
+          {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": [
+                "minecraft:snowy_plains",
+                "minecraft:ice_spikes",
+                "minecraft:snowy_taiga",
+                "minecraft:snowy_beach",
+                "minecraft:grove",
+                "minecraft:snowy_slopes",
+                "minecraft:frozen_peaks",
+                "minecraft:jagged_peaks",
+                "minecraft:frozen_river",
+                "minecraft:frozen_ocean",
+                "minecraft:deep_frozen_ocean"
+              ]
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  "table": "winter_workers:chests/ultimate_shovel"
+}
