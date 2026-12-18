@@ -16,9 +16,11 @@
     "requireAnnotations": true
   },
   "client": [
+    "client.CopperGolemModelMixin",
     "client.CopperGolemRendererMixin",
     "client.CopperGolemStatueBlockRendererMixin",
     "client.CopperGolemStatueRenderStateMixin",
+    "client.ItemInHandLayerMixin",
     "client.LivingEntityRendererMixin"
   ]
 }

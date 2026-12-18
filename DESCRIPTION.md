@@ -12,7 +12,7 @@ This mod was made for the 2026 WinterJam, found [here](https://winterjam.tophatc
 Turn any copper golem into a snow-clearing worker:
 
 - **Right-click a copper golem with a copper shovel** to hand it the tool and put it to work.
-- Workers wear a pair of ear muffs so you can tell them apart from regular golems.
+- Workers wear a pair of ear muffs so you can tell them apart from regular golems. Shovels also render larger in the worker's hands to make them even more cute.
 - A worker will search for snow layers on non-natural blocks and shovels them out of the way.
 - Snow is pushed a few blocks away from the worker and stacks with existing layers.
 - Stacks of 11 or more layers (or snow in a corner with nowhere to go) will break into snowballs instead.

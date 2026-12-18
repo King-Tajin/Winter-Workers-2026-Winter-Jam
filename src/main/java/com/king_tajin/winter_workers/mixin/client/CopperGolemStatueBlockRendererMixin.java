@@ -4,6 +4,7 @@ import com.king_tajin.winter_workers.ModAttachments;
 import com.king_tajin.winter_workers.ModBlockStates;
 import com.king_tajin.winter_workers.WinterWorkers;
 import com.king_tajin.winter_workers.client.StatueEarMuffsModel;
+import com.king_tajin.winter_workers.client.WorkerRenderData;
 import com.king_tajin.winter_workers.client.WorkerStatueRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -117,6 +118,7 @@ public abstract class CopperGolemStatueBlockRendererMixin {
             poseStack.rotateDegrees(Axis.XP, -90.0F);
             poseStack.rotateDegrees(Axis.YP, 180.0F);
             poseStack.translate(1.0F / 16.0F, 0.125F, -0.625F);
+            poseStack.scale(WorkerRenderData.TOOL_SCALE, WorkerRenderData.TOOL_SCALE, WorkerRenderData.TOOL_SCALE);
             tool.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         }
 
