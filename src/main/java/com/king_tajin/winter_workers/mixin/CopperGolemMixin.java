@@ -37,10 +37,10 @@ import java.util.List;
 @Mixin(CopperGolem.class)
 public abstract class CopperGolemMixin extends AbstractGolem {
     @Unique
-    private static final int WORKER_IDLE_ANIMATION_MIN_DELAY = 16;
+    private static final int WORKER_IDLE_ANIMATION_MIN_DELAY = 48;
 
     @Unique
-    private static final int WORKER_IDLE_ANIMATION_MAX_DELAY = 64;
+    private static final int WORKER_IDLE_ANIMATION_MAX_DELAY = 86;
 
     @Unique
     private List<Goal> winter_workers$workerGoals;

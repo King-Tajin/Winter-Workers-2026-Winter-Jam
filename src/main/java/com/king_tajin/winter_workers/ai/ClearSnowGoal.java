@@ -32,10 +32,10 @@ public class ClearSnowGoal extends Goal {
     private static final int MAX_EXTRA_BLOCKS_PER_FORTUNE_LEVEL = 3;
     private static final int SEARCH_HEIGHT = 4;
     private static final int START_CHANCE = 4;
-    private static final int MIN_COOLDOWN = 12;
+    private static final int MIN_COOLDOWN = 48;
     private static final int MIN_SEARCH_RETRY = 15;
     private static final int MAX_SEARCH_RETRY = 40;
-    private static final int MAX_COOLDOWN = 60;
+    private static final int MAX_COOLDOWN = 86;
     private static final int WORK_DURATION = 40;
     private static final int MIN_WORK_DURATION = 15;
     private static final int WORK_REDUCTION_PER_LEVEL = 5;
