@@ -6,6 +6,8 @@ This mod was made for the 2026 WinterJam, found [here](https://winterjam.tophatc
 ## Winter Workers
 **Tired of shoveling? Just give a copper golem a shovel and let it do the work.**
 
+![A winter worker standing in the snow with its shovel.](https://raw.githubusercontent.com/King-Tajin/Winter-Workers-2026-Winter-Jam/cf4e847470226cba4a6c444064280f54fe5b23b5/media/winter_worker_standing.png)
+
 ---
 
 **Winter Workers**  
@@ -18,6 +20,8 @@ Turn any copper golem into a snow-clearing worker:
 - Stacks of 11 or more layers (or snow in a corner with nowhere to go) will break into snowballs instead.
 - Snow resting on natural ground like dirt, grass, and stone are ignored by the worker (see config section).
 - Interact with an empty hand to remove the shovel and the golem goes back to being a regular copper golem.
+
+![A winter worker clearing snow.](https://raw.githubusercontent.com/King-Tajin/Winter-Workers-2026-Winter-Jam/cf4e847470226cba4a6c444064280f54fe5b23b5/media/winter_worker.gif)
 
 ---
 
