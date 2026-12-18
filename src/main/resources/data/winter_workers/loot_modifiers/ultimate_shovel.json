@@ -149,6 +149,19 @@
             "chance": 0.05
           }
         ]
+      },
+      {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "neoforge:loot_table_id",
+            "loot_table_id": "winter_enchantments:chests/snow_scribe_house"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.3
+          }
+        ]
       }
     ]
   },
