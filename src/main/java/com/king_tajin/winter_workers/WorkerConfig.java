@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -82,6 +83,10 @@ public class WorkerConfig {
     }
 
     public static boolean isNaturalGround(BlockState state) {
+        if (state.is(Blocks.SNOW)) {
+            return true;
+        }
+
         GroundRules rules = groundRules;
 
         if (rules.blocks.contains(state.getBlock())) {
