@@ -45,7 +45,7 @@
               "lore": [
                 {
                   "translate": "item.winter_workers.ultimate_shovel.lore",
-                  "color": "gray",
+                  "color": "yellow",
                   "italic": false
                 }
               ],
