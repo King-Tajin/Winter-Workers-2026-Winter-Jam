@@ -42,6 +42,7 @@ public class ClearSnowGoal extends Goal {
     private static final int GIVE_UP_TICKS = 120;
     private static final int REPATH_INTERVAL = 20;
     private static final double REACH_SQR = 4.0D;
+    private static final int BREAK_STAGES = 10;
 
     private final CopperGolem golem;
     private final double speed;
@@ -53,6 +54,7 @@ public class ClearSnowGoal extends Goal {
     private int workTicks;
     private int workDuration = WORK_DURATION;
     private int extraBlocksRemaining;
+    private int breakProgress = -1;
     private boolean working;
 
     public ClearSnowGoal(CopperGolem golem, double speed) {
@@ -110,6 +112,7 @@ public class ClearSnowGoal extends Goal {
 
     @Override
     public void stop() {
+        this.clearBreakProgress();
         this.golem.getNavigation().stop();
         this.golem.setState(CopperGolemState.IDLE);
         this.target = null;
@@ -149,10 +152,32 @@ public class ClearSnowGoal extends Goal {
         }
 
         this.workTicks++;
+        this.updateBreakProgress();
 
         if (this.workTicks >= this.workDuration) {
             this.clearSnow();
         }
+    }
+
+    @SuppressWarnings("resource")
+    private void updateBreakProgress() {
+        int progress = Math.min(BREAK_STAGES - 1, this.workTicks * BREAK_STAGES / this.workDuration);
+
+        if (progress == this.breakProgress) {
+            return;
+        }
+
+        this.breakProgress = progress;
+        this.golem.level().destroyBlockProgress(this.golem.getId(), this.target, progress);
+    }
+
+    @SuppressWarnings("resource")
+    private void clearBreakProgress() {
+        if (this.breakProgress >= 0 && this.target != null) {
+            this.golem.level().destroyBlockProgress(this.golem.getId(), this.target, -1);
+        }
+
+        this.breakProgress = -1;
     }
 
     private int computeWorkDuration() {
@@ -175,6 +200,8 @@ public class ClearSnowGoal extends Goal {
     private void clearSnow() {
         Level level = this.golem.level();
         BlockPos pos = this.target;
+
+        this.clearBreakProgress();
 
         if (level instanceof ServerLevel serverLevel && this.isValidTarget(level, pos)) {
             SnowMover.push(serverLevel, pos, this.golem, this.getEnchantmentLevel(Enchantments.VANISHING_CURSE) > 0);
