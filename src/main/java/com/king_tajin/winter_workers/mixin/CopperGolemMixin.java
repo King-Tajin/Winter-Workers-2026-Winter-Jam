@@ -8,6 +8,7 @@ import com.king_tajin.winter_workers.ai.WorkerAi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -47,6 +48,9 @@ public abstract class CopperGolemMixin extends AbstractGolem {
 
     @Unique
     private boolean winter_workers$wasWaxed;
+
+    @Unique
+    private boolean winter_workers$wasWorker;
 
     @Unique
     private WeatheringCopper.WeatherState winter_workers$weatherBefore;
@@ -101,8 +105,17 @@ public abstract class CopperGolemMixin extends AbstractGolem {
 
     @Inject(method = "mobInteract", at = @At("HEAD"))
     private void winter_workers$captureInteraction(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        this.winter_workers$wasWorker = this.getData(ModAttachments.WORKER);
         this.winter_workers$wasWaxed = this.isWaxed();
         this.winter_workers$weatherBefore = this.getWeatherState();
+    }
+
+    @SuppressWarnings("resource")
+    @Inject(method = "mobInteract", at = @At("RETURN"))
+    private void winter_workers$playUnequipSound(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (this.winter_workers$wasWorker && this.getMainHandItem().isEmpty() && !this.level().isClientSide()) {
+            this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.8F, 0.85F);
+        }
     }
 
     @Inject(method = "mobInteract", at = @At("RETURN"))

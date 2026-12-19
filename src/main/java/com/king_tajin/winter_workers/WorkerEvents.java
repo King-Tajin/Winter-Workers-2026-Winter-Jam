@@ -1,5 +1,8 @@
 package com.king_tajin.winter_workers;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,9 +45,24 @@ public class WorkerEvents {
             golem.setData(ModAttachments.WORKER, true);
             stack.consume(1, player);
             WorkerAdvancements.awardFirstWinterWorker(player);
+            playEquipFeedback(golem);
         }
 
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
+    }
+
+    @SuppressWarnings("resource")
+    private static void playEquipFeedback(CopperGolem golem) {
+        golem.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.8F, 0.95F);
+
+        if (golem.level() instanceof ServerLevel serverLevel) {
+            double x = golem.getX();
+            double y = golem.getY() + golem.getBbHeight() + 0.1D;
+            double z = golem.getZ();
+
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y, z, 6, 0.3D, 0.2D, 0.3D, 0.0D);
+            serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 8, 0.3D, 0.2D, 0.3D, 0.02D);
+        }
     }
 }
