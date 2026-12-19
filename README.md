@@ -15,5 +15,4 @@
 ---
 
 **Credits**
-- [Lozi](https://ko-fi.com/krazsparent) - Ear muffs texture.
--  [Lozi](https://ko-fi.com/krazsparent) - Mod logo.
+- [Lozi](https://ko-fi.com/krazsparent) - Ear muffs texture and mod logo.
